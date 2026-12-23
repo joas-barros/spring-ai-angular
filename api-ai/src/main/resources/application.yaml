@@ -1,3 +1,10 @@
 spring:
   application:
     name: api-ai
+
+  config:
+    import: optional:file:.env[.properties]
+
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY}
