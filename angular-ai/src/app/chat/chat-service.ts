@@ -5,7 +5,7 @@ import { ChatResponse } from './chat-response';
 @Service()
 export class ChatService {
 
-  private readonly API = '/api/chat';
+  private readonly API = '/api/chat-memory';
 
   private http = inject(HttpClient);
 
@@ -13,5 +13,5 @@ export class ChatService {
     return this.http.post<ChatResponse>(this.API, { message });
   }
 
-  
+
 }
