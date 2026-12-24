@@ -7,9 +7,10 @@ import { MatIconModule } from '@angular/material/icon';
 import { FormsModule } from '@angular/forms';
 import { NgClass } from '@angular/common';
 import { ChatService } from '../chat-service';
+import { MarkdownPipe } from '../markdown-pipe';
 
 @Component({
-  imports: [MatCardModule, MatToolbar, MatInputModule, MatButtonModule, MatIconModule, FormsModule, NgClass],
+  imports: [MatCardModule, MatToolbar, MatInputModule, MatButtonModule, MatIconModule, FormsModule, NgClass, MarkdownPipe],
   selector: 'app-simple-chat',
   styleUrl: './simple-chat.scss',
   templateUrl: './simple-chat.html',

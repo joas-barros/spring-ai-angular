@@ -9,7 +9,11 @@
       @for (message of messages(); track message) {
         <div class="message">
           <div class="message-bubble" [ngClass]="{'user': !message.isBot}">
-            {{ message.text }}
+            @if (message.isBot) {
+              <div class="markdown" [innerHTML]="message.text | markdown"></div>
+            } @else {
+              {{ message.text }}
+            }
           </div>
         </div>
       }
