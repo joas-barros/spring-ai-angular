@@ -40,6 +40,22 @@
   padding-right: 8px;
 }
 
+.typing {
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+  animation: typing 1s steps(10) infinite alternate;
+}
+
+@keyframes typing {
+  0% {
+    width: 0;
+  }
+  100% {
+    width: 100%;
+  }
+}
+
 .chat-input {
   flex: 0 0 auto;
   padding: 16px;
