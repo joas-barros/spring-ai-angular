@@ -2,18 +2,28 @@ GET localhost:8080/ai?userInput=Conte uma piada sobre Java
 
 ####
 
-POST localhost:8080/api/chat
+POST localhost:8080/api/chat-memory/e9b435b3-acf4-45d3-bb21-3f0fbdec5cc8
+Content-Type: application/json
+
+{
+  "message": "Qual o meu nome"
+}
+
+#### chat with memory and conversation ID
+
+POST localhost:8080/api/chat-memory/start
 Content-Type: application/json
 
 {
   "message": "Conte uma piada sobre Java"
 }
 
-#### chat with memory
 
-POST localhost:8080/api/chat-memory
+#### search for all conversations
+GET localhost:8080/api/chat-memory
 Content-Type: application/json
 
-{
-  "message": "Conte uma piada sobre Java"
-}
+
+#### chatid
+GET localhost:8080/api/chat-memory/e9b435b3-acf4-45d3-bb21-3f0fbdec5cc8
+Content-Type: application/json

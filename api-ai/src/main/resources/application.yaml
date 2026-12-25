@@ -6,9 +6,14 @@ spring:
     import: optional:file:.env[.properties]
 
   datasource:
-    url: ${DB_URL:jdbc:mysql://localhost:3306/mydatabase}
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/mydatabase}
     username: ${DB_USER:myuser}
-    password: ${DB_PASSWORD}
+    password: ${DB_PASSWORD:secret}
+
+  sql:
+    init:
+      mode: always
+      platform: postgresql
 
   ai:
 #    openai:
@@ -16,7 +21,7 @@ spring:
     session:
       repository:
         jdbc:
-          initialize-schema: always
+          initialize-schema: never
 
     google:
       genai:

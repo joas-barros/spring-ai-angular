@@ -1,10 +1,9 @@
 package com.joas.api_ai.memory;
 
 import com.joas.api_ai.chat.ChatMessage;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/chat-memory")
@@ -18,12 +17,24 @@ public class MemoryChatController {
         this.memoryChatService = memoryChatService;
     }
 
-    @PostMapping
-    ChatMessage simpleChat(@RequestBody MemoryChatRequest request) {
-        String sessionId = (request.sessionId() == null || request.sessionId().isBlank())
-                ? DEFAULT_SESSION_ID
-                : request.sessionId();
-        String response = memoryChatService.generation(request.message(), sessionId);
+    @PostMapping("/{chatId}")
+    ChatMessage simpleChat(@PathVariable String chatId, @RequestBody MemoryChatRequest request) {
+        String response = memoryChatService.generation(request.message(), chatId);
         return new ChatMessage(response, true);
+    }
+
+    @PostMapping("/start")
+    NewChatResponse startNewChat(@RequestBody ChatMessage chatMessage) {
+        return this.memoryChatService.createNewChat(chatMessage.message(), DEFAULT_SESSION_ID);
+    }
+
+    @GetMapping
+    List<Chat> getAllChatsForUser() {
+        return this.memoryChatService.getAllChatsForUser();
+    }
+
+    @GetMapping("/{chatId}")
+    List<ChatMessage> getChatMessages(@PathVariable String chatId) {
+        return this.memoryChatService.getChatMessages(chatId);
     }
 }
