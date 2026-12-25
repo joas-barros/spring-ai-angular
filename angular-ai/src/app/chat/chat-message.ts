@@ -1,4 +1,4 @@
-export interface ChatResponse {
+export interface ChatMessage {
   message: string;
   isBot: boolean;
 }

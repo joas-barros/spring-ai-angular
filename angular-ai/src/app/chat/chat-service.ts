@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
-import { ChatResponse } from './chat-response';
+import { ChatMessage } from './chat-message';
 
 @Service()
 export class ChatService {
@@ -10,7 +10,7 @@ export class ChatService {
   private http = inject(HttpClient);
 
   sendChatMessage(message: string) {
-    return this.http.post<ChatResponse>(this.API, { message });
+    return this.http.post<ChatMessage>(this.API, { message });
   }
 
 
