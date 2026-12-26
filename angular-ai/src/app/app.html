@@ -1,6 +1,22 @@
 <mat-toolbar>
   <span class="title">{{ title() }}</span>
-  <button mat-button aria-label="Simple Chat" routerLink="/simple-chat">Simple Chat</button>
-  <button mat-button aria-label="Memory Chat" routerLink="/memory-chat">Memory Chat</button>
+  <nav class="nav">
+    <a
+      matButton
+      class="nav-link"
+      routerLink="/simple-chat"
+      routerLinkActive="active"
+      ariaCurrentWhenActive="page"
+      >Simple Chat</a
+    >
+    <a
+      matButton
+      class="nav-link"
+      routerLink="/memory-chat"
+      routerLinkActive="active"
+      ariaCurrentWhenActive="page"
+      >Memory Chat</a
+    >
+  </nav>
 </mat-toolbar>
 <router-outlet></router-outlet>
