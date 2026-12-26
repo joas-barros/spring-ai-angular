@@ -1,10 +1,22 @@
+@use '@angular/material' as mat;
+
 .chat-container {
-  height: 100vh;
+  height: 80vh;
+  margin: 36px;
   display: flex;
   flex-direction: column;
+  border: #e0e0e0  1px solid;
+  border-radius: 16px;
+  overflow: hidden;
 
   .chat-header {
     flex-shrink: 0;
+
+    @include mat.button-overrides((
+      protected-container-color: #ffffff,
+      protected-label-text-color: #005cdd,
+      protected-container-shape: 36px,
+    ));
 
     mat-toolbar {
       display: flex;
@@ -14,10 +26,12 @@
         flex: 1 1 auto;
       }
     }
+
   }
 
   .example-container {
     flex: 1;
+    min-height: 0;
 
     mat-drawer {
       width: 280px;

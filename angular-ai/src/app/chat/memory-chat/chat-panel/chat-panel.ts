@@ -96,11 +96,12 @@ export class ChatPanel {
   private sendChatMessage() {
     const currentChatId = this.memoryChatService.selectedChatId();
     const message = this.userInput();
+    this.userInput.set('');
 
     if (currentChatId) {
       // Continue existing chat
       this.memoryChatService.continueChat(currentChatId, message)
-        .pipe(catchError(() => this.handleError()))
+        .pipe(catchError((error) => this.handleError(error)))
         .subscribe((response: ChatMessage) => {
           if (response) {
             this.updateMessages(response.message, true);
@@ -110,7 +111,7 @@ export class ChatPanel {
     } else {
       // Start new chat
       this.memoryChatService.startNewChat(message)
-        .pipe(catchError(() => this.handleError()))
+        .pipe(catchError((error) => this.handleError(error)))
         .subscribe((response: ChatStartResponse) => {
           if (response) {
             this.memoryChatService.selectChat(response.chatId);
@@ -155,7 +156,6 @@ export class ChatPanel {
    * Clears the input field and resets loading state
    */
   private finishMessage() {
-    this.userInput.set('');
     this.isLoading.set(false);
   }
 

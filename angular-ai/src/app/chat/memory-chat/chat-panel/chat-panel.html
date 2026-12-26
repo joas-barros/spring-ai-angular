@@ -1,5 +1,5 @@
 <div class="chat-panel">
-  @if (memoryChatService.selectedChatId()) {
+  @if (memoryChatService.selectedChatId() || messages().length > 0) {
     <div class="chat-messages" #chatHistory>
       @for (message of messages(); track $index) {
         <div class="message" [class.user-message]="message.isBot === false" [class.ai-message]="message.isBot === true">
@@ -29,7 +29,7 @@
         [(ngModel)]="userInput"
         (keypress)="onKeyPress($event)"
         [readonly]="isLoading()"
-        rows="3">
+        rows="1">
       </textarea>
     </mat-form-field>
 

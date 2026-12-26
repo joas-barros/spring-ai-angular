@@ -5,7 +5,7 @@ import { ChatMessage } from './chat-message';
 @Service()
 export class ChatService {
 
-  private readonly API = '/api/chat-memory';
+  private readonly API = '/api/chat';
 
   private http = inject(HttpClient);
 
