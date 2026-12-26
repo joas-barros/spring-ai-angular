@@ -5,6 +5,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.UUID;
 
 @Repository
 public class MemoryChatRepository {
@@ -42,5 +43,10 @@ public class MemoryChatRepository {
                 (rs, _) -> new ChatMessage(rs.getString("message_content"), rs.getString("message_type").equalsIgnoreCase("ASSISTANT")),
                 chatId
         );
+    }
+
+    public int deleteChat(UUID chatId) {
+        final String sql = "DELETE FROM chat_memory WHERE conversation_id = ?";
+        return jdbcTemplate.update(sql, chatId);
     }
 }

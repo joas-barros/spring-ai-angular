@@ -37,11 +37,22 @@ export class ChatList {
   }
 
   /**
-   * Deletes a chat (placeholder implementation)
+   * Deletes a chat and refreshes the list
    * event.stopPropagation() prevents the chat from being selected when clicking delete
    */
   deleteChat(chatId: string, event: Event) {
     event.stopPropagation();
-    console.log('Delete chat:', chatId);
+    this.memoryChatService.deleteChat(chatId).subscribe({
+      next: () => {
+        if (this.memoryChatService.selectedChatId() === chatId) {
+          this.memoryChatService.clearSelection();
+        }
+        this.chats.reload();
+      },
+      error: (err) => {
+        console.error('Failed to delete chat:', chatId, err);
+        this.chats.reload(); // resync the list with the server
+      },
+    });
   }
 }

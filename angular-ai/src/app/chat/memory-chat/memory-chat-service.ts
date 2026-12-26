@@ -38,6 +38,10 @@ export class MemoryChatService {
     return this.http.post<ChatMessage>(`${this.API_MEMORY}/${chatId}`, { message });
   }
 
+  deleteChat(chatId: string) {
+    return this.http.delete<void>(`${this.API_MEMORY}/${chatId}`);
+  }
+
   /**
    * Set the selected chat and reload messages
    */
