@@ -53,3 +53,24 @@ CREATE TABLE IF NOT EXISTS CHAT_MEMORY (
     user_id         VARCHAR(50) NOT NULL,
     description     VARCHAR(35) NOT NULL
 );
+
+CREATE EXTENSION IF NOT EXISTS vector;
+
+CREATE TABLE IF NOT EXISTS vector_store (
+                                            id        UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                                            content   TEXT         NOT NULL,
+                                            metadata  JSONB        NOT NULL,
+                                            embedding VECTOR(1536) NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS spring_ai_vector_index
+    ON vector_store USING HNSW (embedding vector_cosine_ops);
+
+CREATE TABLE IF NOT EXISTS documents (
+                                         id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                                         filename      VARCHAR(255) NOT NULL,
+                                         file_size     BIGINT       NOT NULL,
+                                         status        VARCHAR(20)  NOT NULL DEFAULT 'PROCESSING',
+                                         error_message TEXT,
+                                         upload_date   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
