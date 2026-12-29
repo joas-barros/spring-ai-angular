@@ -1,1 +1,63 @@
-<p>document-panel works!</p>
+<div class="chat-panel">
+  @if (document(); as doc) {
+    <div class="chat-messages" #chatHistory>
+      @for (message of messages(); track $index) {
+        <div class="message" [class.user-message]="!message.isBot">
+          <div class="message-content">
+            @if (!message.isBot || message.streaming) {
+              <div class="plain-text">{{ message.message || 'Searching the document...' }}</div>
+            } @else {
+              <div [innerHTML]="message.message | markdownToHtml"></div>
+            }
+
+            @if (message.sources?.length) {
+              <details class="sources">
+                <summary>Sources ({{ message.sources?.length }})</summary>
+                @for (source of message.sources; track $index) {
+                  <div class="source">
+                    <strong>Page {{ source.page ?? '?' }}</strong>
+                    <span class="score">{{ source.score | number: '1.2-2' }}</span>
+                    <p>{{ source.snippet }}</p>
+                  </div>
+                }
+              </details>
+            }
+          </div>
+        </div>
+      } @empty {
+        <p class="hint">Ask something about {{ doc.filename }}</p>
+      }
+    </div>
+  } @else {
+    <div class="welcome-message">
+      <h3>Chat with your documents</h3>
+      <p>Upload a PDF or select one from the list.</p>
+    </div>
+  }
+
+  <div class="input-area">
+    <mat-form-field class="message-input">
+      <mat-label>Ask about the document...</mat-label>
+      <textarea
+        matInput
+        rows="1"
+        [(ngModel)]="userInput"
+        [disabled]="!document()"
+        (keydown.enter)="onEnter($event)"></textarea>
+    </mat-form-field>
+
+    @if (isAnswering()) {
+      <button matFab (click)="stop()" aria-label="Stop answer">
+        <mat-icon>stop</mat-icon>
+      </button>
+    } @else {
+      <button
+        matFab
+        (click)="sendMessage()"
+        [disabled]="!document() || !userInput().trim()"
+        aria-label="Send message">
+        <mat-icon>send</mat-icon>
+      </button>
+    }
+  </div>
+</div>

@@ -40,7 +40,7 @@ public class MemoryChatService {
                 .defaultAdvisors(SessionAdvisors.builder(sessionService)
                         .memory(m -> m.eventFilter(EventFilter.lastN(20)))
                         .build())
-                .defaultAdvisors(new SimpleLoggerAdvisor())
+//                .defaultAdvisors(new SimpleLoggerAdvisor())
                 .build();
     }
 

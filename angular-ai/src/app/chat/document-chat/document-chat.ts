@@ -9,11 +9,12 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatListModule } from '@angular/material/list';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatButtonModule } from '@angular/material/button';
+import { DocumentPanel } from './document-panel/document-panel';
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // same limit as application.yaml
 
 @Component({
-  imports: [MatCardModule, MatToolbarModule, MatIconModule, MatListModule, MatSidenavModule, MatButtonModule],
+  imports: [MatCardModule, MatToolbarModule, MatIconModule, MatListModule, MatSidenavModule, MatButtonModule, DocumentPanel],
   selector: 'app-document-chat',
   styleUrl: './document-chat.scss',
   templateUrl: './document-chat.html',
