@@ -2,6 +2,7 @@ package com.joas.api_ai.rag;
 
 import com.joas.api_ai.rag.model.DocumentMetadata;
 import com.joas.api_ai.rag.model.RagRequest;
+import com.joas.api_ai.rag.model.RagResponse;
 import com.joas.api_ai.rag.model.Source;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -54,5 +55,10 @@ public class RagController {
     @PostMapping("/search")
     List<Source> search(@RequestBody RagRequest request) {
         return ragService.search(request.question(), request.documentId());
+    }
+
+    @PostMapping("/ask")
+    RagResponse ask(@RequestBody RagRequest request) {
+        return ragService.ask(request.question(), request.documentId());
     }
 }

@@ -7,6 +7,13 @@ import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.ai.vectorstore.filter.FilterExpressionBuilder;
 import org.springframework.stereotype.Service;
 
+import com.joas.api_ai.rag.model.RagResponse;
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.client.ChatClientResponse;
+import org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor;
+import org.springframework.ai.chat.client.advisor.vectorstore.QuestionAnswerAdvisor;
+import org.springframework.ai.chat.prompt.PromptTemplate;
+
 import java.util.List;
 import java.util.UUID;
 
@@ -15,18 +22,46 @@ public class RagService {
 
     private static final int TOP_K = 5;
 
-    private final VectorStore vectorStore;
+    private static final String NOT_FOUND = "Não encontrei essa informação no documento.";
 
-    public RagService(VectorStore vectorStore) {
+    private static final PromptTemplate QA_PROMPT = new PromptTemplate("""
+            {query}
+
+            You are a document Q&A assistant. Answer the question above using ONLY the context below.
+            If the context does not contain the information needed to answer, or the question is not
+            about the document, reply exactly with:
+            "%s"
+            Do not use outside knowledge.
+            Answer in the same language as the question.
+
+            Context:
+            ---------------------
+            {question_answer_context}
+            ---------------------
+            """.formatted(NOT_FOUND));
+
+    private final VectorStore vectorStore;
+    private final ChatClient chatClient;
+
+    public RagService(ChatClient.Builder chatClientBuilder, VectorStore vectorStore) {
         this.vectorStore = vectorStore;
+
+        var questionAnswerAdvisor = QuestionAnswerAdvisor.builder(vectorStore)
+                .promptTemplate(QA_PROMPT)
+                .searchRequest(SearchRequest.builder().topK(TOP_K).build())
+                .order(0)
+                .build();
+
+        this.chatClient = chatClientBuilder
+                .defaultAdvisors(questionAnswerAdvisor, SimpleLoggerAdvisor.builder().order(1).build())
+                .build();
     }
 
     public List<Source> search(String question, UUID documentId) {
         var request = SearchRequest.builder().query(question).topK(TOP_K);
         if (documentId != null) {
             request.filterExpression(
-                    new FilterExpressionBuilder().eq("document_id", documentId.toString()).build()
-            );
+                    new FilterExpressionBuilder().eq("document_id", documentId.toString()).build());
         }
         return toSources(vectorStore.similaritySearch(request.build()));
     }
@@ -46,5 +81,36 @@ public class RagService {
         );
     }
 
+    public RagResponse ask(String question, UUID documentId) {
+        ChatClientResponse response = prompt(question, documentId).call().chatClientResponse();
+        String answer = textOf(response);
+        return new RagResponse(answer, sourcesOf(answer, response));
+    }
 
+    private ChatClient.ChatClientRequestSpec prompt(String question, UUID documentId) {
+        var spec = chatClient.prompt().user(question);
+        if (documentId != null) {
+            spec = spec.advisors(a -> a.param(
+                    QuestionAnswerAdvisor.FILTER_EXPRESSION, "document_id == '" + documentId + "'"));
+        }
+        return spec;
+    }
+
+    private String textOf(ChatClientResponse response) {
+        var chatResponse = response.chatResponse();
+        if (chatResponse == null || chatResponse.getResult() == null) {
+            return "";
+        }
+        String text = chatResponse.getResult().getOutput().getText();
+        return text == null ? "" : text;
+    }
+
+    @SuppressWarnings("unchecked")
+    private List<Source> sourcesOf(String answer, ChatClientResponse response) {
+        if (response == null || answer.contains(NOT_FOUND)) {
+            return List.of();
+        }
+        var documents = (List<Document>) response.context().get(QuestionAnswerAdvisor.RETRIEVED_DOCUMENTS);
+        return documents == null ? List.of() : toSources(documents);
+    }
 }
