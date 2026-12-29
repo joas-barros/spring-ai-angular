@@ -14,6 +14,14 @@ import org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor;
 import org.springframework.ai.chat.client.advisor.vectorstore.QuestionAnswerAdvisor;
 import org.springframework.ai.chat.prompt.PromptTemplate;
 
+import com.joas.api_ai.rag.model.RagStreamEvent;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
+
+import java.util.concurrent.atomic.AtomicReference;
+
 import java.util.List;
 import java.util.UUID;
 
@@ -55,6 +63,30 @@ public class RagService {
         this.chatClient = chatClientBuilder
                 .defaultAdvisors(questionAnswerAdvisor, SimpleLoggerAdvisor.builder().order(1).build())
                 .build();
+    }
+
+    private static final Logger log = LoggerFactory.getLogger(RagService.class);
+
+    public Flux<RagStreamEvent> askStream(String question, UUID documentId) {
+        return Flux.defer(() -> {
+            var answer = new StringBuilder();
+            var last = new AtomicReference<ChatClientResponse>();
+
+            Flux<RagStreamEvent> pieces = prompt(question, documentId).stream().chatClientResponse()
+                    .doOnNext(last::set)
+                    .map(this::textOf)
+                    .filter(text -> !text.isEmpty())
+                    .doOnNext(answer::append)
+                    .map(RagStreamEvent::answer);
+
+            Mono<RagStreamEvent> sources = Mono.fromSupplier(
+                    () -> RagStreamEvent.sources(sourcesOf(answer.toString(), last.get())));
+
+            return pieces.concatWith(sources);
+        }).onErrorResume(e -> {
+            log.error("Falha ao responder em streaming", e);
+            return Flux.just(RagStreamEvent.error("Não consegui responder agora. Tente de novo."));
+        });
     }
 
     public List<Source> search(String question, UUID documentId) {
