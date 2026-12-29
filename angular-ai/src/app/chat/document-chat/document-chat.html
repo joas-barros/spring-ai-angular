@@ -1,1 +1,50 @@
-<p>document-chat works!</p>
+<mat-card class="chat-container">
+
+  <mat-toolbar class="chat-header">
+    <span>Chat with Document</span>
+    <span class="spacer"></span>
+    <input #fileInput type="file" accept="application/pdf" hidden (change)="onFileSelected($event)" />
+    <button matButton="elevated" (click)="fileInput.click()" [disabled]="isUploading()">
+      <mat-icon>upload_file</mat-icon>
+      {{ isUploading() ? 'Processing...' : 'Upload PDF' }}
+    </button>
+  </mat-toolbar>
+
+  <mat-drawer-container class="chat-body">
+    <mat-drawer mode="side" opened>
+      <mat-nav-list>
+        @if (documents.hasValue()) {
+          @for (doc of documents.value(); track doc.id) {
+            <mat-list-item
+              [class.selected]="ragService.selectedDocumentId() === doc.id"
+              [class.unavailable]="doc.status !== 'READY'"
+              (click)="selectDocument(doc)">
+              <span matListItemTitle>{{ doc.filename }}</span>
+              @if (doc.status !== 'READY') {
+                <span matListItemLine>{{ doc.status }}</span>
+              }
+              <button matIconButton matListItemMeta aria-label="Delete document" (click)="deleteDocument(doc, $event)">
+                <mat-icon>close_small</mat-icon>
+              </button>
+            </mat-list-item>
+          } @empty {
+            <mat-list-item>No documents yet</mat-list-item>
+          }
+        } @else if (documents.error()) {
+          <mat-list-item>
+            <span>Error loading documents</span>
+            <button matIconButton matListItemMeta aria-label="Try again" (click)="documents.reload()">
+              <mat-icon>refresh</mat-icon>
+            </button>
+          </mat-list-item>
+        } @else {
+          <mat-list-item>Loading documents...</mat-list-item>
+        }
+      </mat-nav-list>
+    </mat-drawer>
+
+    <mat-drawer-content>
+      <p>Select a document</p>
+    </mat-drawer-content>
+  </mat-drawer-container>
+</mat-card>
