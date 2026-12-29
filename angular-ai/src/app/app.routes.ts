@@ -7,6 +7,10 @@ export const routes: Routes = [
     pathMatch: 'full'
   },
   {
+  path: 'document-chat',
+  loadComponent: () => import('./chat/document-chat/document-chat').then(c => c.DocumentChat)
+  },
+  {
     path: 'simple-chat',
     loadComponent: () => import('./chat/simple-chat/simple-chat').then(c => c.SimpleChat)
   },
