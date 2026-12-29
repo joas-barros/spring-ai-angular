@@ -27,3 +27,12 @@ Content-Type: application/json
 #### chatid
 GET localhost:8080/api/chat-memory/e9b435b3-acf4-45d3-bb21-3f0fbdec5cc8
 Content-Type: application/json
+
+#### search for all conversations
+POST http://localhost:8080/api/rag/search
+Content-Type: application/json
+
+{
+"question": "Qual é o tema principal do documento?",
+"documentId": "f88f02dc-ee63-4f31-8684-c6d1859506f5"
+}

@@ -1,6 +1,8 @@
 package com.joas.api_ai.rag;
 
 import com.joas.api_ai.rag.model.DocumentMetadata;
+import com.joas.api_ai.rag.model.RagRequest;
+import com.joas.api_ai.rag.model.Source;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -16,8 +18,10 @@ import java.util.UUID;
 public class RagController {
 
     private final DocumentService documentService;
+    private final RagService ragService;
 
-    public RagController(DocumentService documentService) {
+    public RagController(DocumentService documentService, RagService ragService) {
+        this.ragService = ragService;
         this.documentService = documentService;
     }
 
@@ -45,5 +49,10 @@ public class RagController {
         return documentService.delete(id)
                 ? ResponseEntity.noContent().build()
                 : ResponseEntity.notFound().build();
+    }
+
+    @PostMapping("/search")
+    List<Source> search(@RequestBody RagRequest request) {
+        return ragService.search(request.question(), request.documentId());
     }
 }
