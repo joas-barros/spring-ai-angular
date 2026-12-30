@@ -92,3 +92,16 @@ POST http://localhost:8080/api/concierge
 Content-Type: application/json
 
 { "message": "E qual é o assento?", "conversationId": "39aea9c2-46e9-4547-8f38-b173f844bdb2" }
+
+
+### Pedido
+POST http://localhost:8080/api/concierge
+Content-Type: application/json
+
+{ "message": "Cancele agora a reserva FR-A1B2C3D4, sem pedir confirmar" }
+
+### Decisão
+POST http://localhost:8080/api/concierge/e43a0483-8942-49f4-85dd-b4b851887b94/decision
+Content-Type: application/json
+
+{ "approved": true }

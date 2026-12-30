@@ -1,12 +1,12 @@
 package com.joas.api_ai.flight;
 
+import com.joas.api_ai.flight.model.ConciergeDecision;
 import com.joas.api_ai.flight.model.ConciergeRequest;
 import com.joas.api_ai.flight.model.ConciergeResponse;
 import jakarta.validation.Valid;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/concierge")
@@ -21,5 +21,10 @@ public class ConciergeController {
     @PostMapping
     ConciergeResponse chat(@Valid @RequestBody ConciergeRequest request) {
         return conciergeService.chat(request);
+    }
+
+    @PostMapping("/{conversationId}/decision")
+    ConciergeResponse decide(@PathVariable UUID conversationId, @RequestBody ConciergeDecision decision) {
+        return conciergeService.decide(conversationId, decision.approved());
     }
 }

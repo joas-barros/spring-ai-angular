@@ -1,15 +1,28 @@
 package com.joas.api_ai.flight;
 
+import com.joas.api_ai.flight.exception.NoPendingDecisionException;
 import com.joas.api_ai.flight.model.ConciergeRequest;
 import com.joas.api_ai.flight.model.ConciergeResponse;
 import com.joas.api_ai.flight.model.FlightReservation;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.messages.AssistantMessage;
+import org.springframework.ai.chat.messages.Message;
+import org.springframework.ai.chat.model.ChatResponse;
+import org.springframework.ai.chat.model.Generation;
+import org.springframework.ai.chat.prompt.Prompt;
+import org.springframework.ai.model.tool.ToolCallDecision;
+import org.springframework.ai.model.tool.ToolCallDecisions;
+import org.springframework.ai.model.tool.ToolCallingChatOptions;
+import org.springframework.ai.model.tool.ToolCallingManager;
 import org.springframework.ai.session.EventFilter;
 import org.springframework.ai.session.SessionService;
 import org.springframework.ai.session.advisor.SessionAdvisors;
+import org.springframework.ai.support.ToolCallbacks;
+import org.springframework.ai.util.JsonHelper;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -18,8 +31,11 @@ public class ConciergeService {
     private static final String SYSTEM_PROMPT = """
             Você é o Concierge da SpringFly, uma companhia aérea. Você ajuda passageiros com as reservas de voo.
 
-            - Use as ferramentas para consultar reservas. Nunca invente dados.
+            - Use as ferramentas para consultar e cancelar reservas. Nunca invente dados.
             - Os dados mudam durante a conversa. Consulte de novo antes de afirmar o status de uma reserva.
+            - Para cancelar, consulte a reserva e chame cancelReservation. Não peça confirmação por texto,
+              porque o sistema mostra a confirmação ao passageiro.
+            - Só diga que uma reserva foi cancelada depois de receber o resultado da ferramenta.
             - Se não encontrar uma reserva, sugira conferir o código ou o email.
             - Responda de forma curta, no idioma do passageiro.
             - Fale apenas de reservas e viagens da SpringFly.
@@ -29,11 +45,19 @@ public class ConciergeService {
             """;
 
     private final ChatClient chatClient;
+    private final FlightReservationTools tools;
     private final FlightReservationService reservationService;
+    private final SessionService sessionService;
+    private final ToolCallingManager toolCallingManager;
+    private final JsonHelper jsonHelper = new JsonHelper();
 
     public ConciergeService(ChatClient.Builder chatClientBuilder, FlightReservationTools tools,
-                            FlightReservationService reservationService, SessionService sessionService) {
+                            FlightReservationService reservationService, SessionService sessionService,
+                            ToolCallingManager toolCallingManager) {
+        this.tools = tools;
         this.reservationService = reservationService;
+        this.sessionService = sessionService;
+        this.toolCallingManager = toolCallingManager;
 
         this.chatClient = chatClientBuilder
                 .defaultSystem(SYSTEM_PROMPT)
@@ -46,11 +70,20 @@ public class ConciergeService {
 
     public ConciergeResponse chat(ConciergeRequest request) {
         UUID conversationId = conversationIdOf(request);
-        String content = prompt(conversationId, request.reservationId())
+        ChatResponse response = prompt(conversationId, request.reservationId())
                 .user(request.message())
                 .call()
-                .content();
-        return new ConciergeResponse(conversationId, content);
+                .chatResponse();
+        return toResponse(conversationId, response);
+    }
+
+    public ConciergeResponse decide(UUID conversationId, boolean approved) {
+        Message toolResults = runPendingCalls(conversationId, approved);
+        ChatResponse response = prompt(conversationId, null)
+                .messages(toolResults)
+                .call()
+                .chatResponse();
+        return toResponse(conversationId, response);
     }
 
     private UUID conversationIdOf(ConciergeRequest request) {
@@ -72,5 +105,59 @@ public class ConciergeService {
         return reservationService.findById(reservationId)
                 .map(FlightReservation::reservationId)
                 .orElse("nenhuma");
+    }
+
+    private Message runPendingCalls(UUID conversationId, boolean approved) {
+        AssistantMessage pausedReply = findPausedReply(conversationId);
+
+        var decisions = new ToolCallDecisions(ToolCallDecisions.toolCallKeys(pausedReply).stream()
+                .map(key -> approved
+                        ? ToolCallDecision.allow(key)
+                        : ToolCallDecision.deny(key, "O passageiro desistiu do cancelamento."))
+                .toList());
+
+        var options = ToolCallingChatOptions.builder()
+                .toolCallbacks(ToolCallbacks.from(tools))
+                .build();
+
+        var result = toolCallingManager.executeToolCalls(
+                new Prompt(List.of(), options),
+                new ChatResponse(List.of(new Generation(pausedReply))),
+                decisions);
+
+        return result.conversationHistory().getLast(); // só os resultados das ferramentas
+    }
+
+    private AssistantMessage findPausedReply(UUID conversationId) {
+        List<Message> messages = sessionService.getActiveMessages(conversationId.toString());
+        if (!messages.isEmpty() && messages.getLast() instanceof AssistantMessage reply && reply.hasToolCalls()) {
+            return reply;
+        }
+        throw new NoPendingDecisionException();
+    }
+
+    private ConciergeResponse toResponse(UUID conversationId, ChatResponse response) {
+        return new ConciergeResponse(conversationId, textOf(response),
+                ToolCallDecisions.isAwaitingDecision(response), reservationsToCancel(response));
+    }
+
+    private String textOf(ChatResponse response) {
+        if (response == null || response.getResult() == null) {
+            return "";
+        }
+        String text = response.getResult().getOutput().getText();
+        return text == null ? "" : text;
+    }
+
+    private List<FlightReservation> reservationsToCancel(ChatResponse response) {
+        if (!ToolCallDecisions.isAwaitingDecision(response)) {
+            return List.of();
+        }
+        return response.getResults().stream()
+                .flatMap(generation -> generation.getOutput().getToolCalls().stream())
+                .filter(call -> call.name().equals("cancelReservation"))
+                .map(call -> String.valueOf(jsonHelper.fromJsonToMap(call.arguments()).get("reservationId")))
+                .flatMap(reservationId -> reservationService.findById(reservationId).stream())
+                .toList();
     }
 }

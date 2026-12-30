@@ -41,4 +41,12 @@ public class FlightReservationTools {
         log.info("Ferramenta: searchReservationsByEmail");
         return service.findByEmail(email);
     }
+
+    @Tool(description = "Cancela uma reserva pelo código. O sistema pede a confirmação do passageiro antes de executar.",
+            requiresConfirmation = true)
+    public FlightReservation cancelReservation(
+            @ToolParam(description = "Código da reserva") String reservationId) {
+        log.info("Ferramenta: cancelReservation {}", reservationId);
+        return service.cancel(reservationId);
+    }
 }
