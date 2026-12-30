@@ -1,1 +1,54 @@
-<p>concierge-panel works!</p>
+<div class="chat-panel">
+  <div class="panel-header">
+    <span>{{ selectedId() ? 'About ' + selectedId() : 'No reservation selected' }}</span>
+    <button matButton (click)="newConversation()" [disabled]="!messages().length">
+      <mat-icon>add_comment</mat-icon>
+      New conversation
+    </button>
+  </div>
+
+  <div class="chat-messages" #chatHistory>
+    @for (message of messages(); track $index) {
+      <div class="message" [class.user-message]="!message.isBot">
+        <div class="message-content">
+          @if (!message.isBot || message.streaming) {
+            <div class="plain-text">{{ message.message || 'Checking...' }}</div>
+          } @else if (message.message) {
+            <div [innerHTML]="message.message | markdownToHtml"></div>
+          }
+
+          @if (!message.streaming && message.toCancel && message.decision) {
+            <app-cancel-confirmation
+              [reservations]="message.toCancel"
+              [decision]="message.decision"
+              (decided)="decide($event)" />
+          }
+        </div>
+      </div>
+    } @empty {
+      <p class="hint">Ask about a reservation, or select one and ask to cancel it.</p>
+    }
+  </div>
+
+  <div class="input-area">
+    <mat-form-field class="message-input">
+      <mat-label>Talk to the Concierge...</mat-label>
+      <textarea
+        matInput
+        rows="1"
+        [maxlength]="maxLength"
+        [(ngModel)]="userInput"
+        (keydown.enter)="onEnter($event)"></textarea>
+    </mat-form-field>
+
+    @if (isAnswering()) {
+      <button matFab (click)="stop()" aria-label="Stop answer">
+        <mat-icon>stop</mat-icon>
+      </button>
+    } @else {
+      <button matFab (click)="sendMessage()" [disabled]="!userInput().trim()" aria-label="Send message">
+        <mat-icon>send</mat-icon>
+      </button>
+    }
+  </div>
+</div>
