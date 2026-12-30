@@ -1,1 +1,28 @@
-<p>cancel-confirmation works!</p>
+<section class="confirmation" aria-label="Cancellation request">
+  @for (reservation of reservations(); track reservation.reservationId) {
+    <div class="reservation">
+      <strong>{{ reservation.reservationId }} · {{ reservation.flightNumber }}</strong>
+      <span>{{ reservation.passengerName }} ({{ reservation.passengerEmail }})</span>
+      <span>
+        {{ reservation.departureAirport }} → {{ reservation.arrivalAirport }},
+        {{ reservation.departureAt | date: 'dd/MM/yyyy HH:mm' }}
+      </span>
+    </div>
+  } @empty {
+    <p>The Concierge asked to cancel a reservation that does not exist.</p>
+  }
+
+  @switch (decision()) {
+    @case ('pending') {
+      <div class="actions">
+        <button matButton (click)="decided.emit(false)">Keep</button>
+        @if (reservations().length) {
+          <button matButton="filled" class="cancel" (click)="decided.emit(true)">Cancel reservation</button>
+        }
+      </div>
+    }
+    @case ('approved') { <p class="outcome">You confirmed the cancellation.</p> }
+    @case ('denied') { <p class="outcome">You kept the reservation.</p> }
+    @case ('ignored') { <p class="outcome">Not answered. Nothing was cancelled.</p> }
+  }
+</section>
