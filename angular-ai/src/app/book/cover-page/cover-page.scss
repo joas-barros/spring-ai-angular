@@ -1,0 +1,62 @@
+@use '@angular/material' as mat;
+
+.cover-container {
+  margin: 36px;
+  border: 1px solid #e0e0e0;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.cover-header {
+  @include mat.button-overrides((
+    protected-container-color: #ffffff,
+    protected-label-text-color: #005cdd,
+    protected-container-shape: 36px,
+  ));
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.cover-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+  padding: 32px;
+}
+
+.preview {
+  max-width: 280px;
+  max-height: 400px;
+  border-radius: 8px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+
+.hint {
+  margin: 48px auto;
+  color: #666;
+}
+
+.result {
+  flex: 1 1 280px;
+  max-width: 520px;
+  overflow-wrap: anywhere;
+
+  &:empty {
+    display: none;
+  }
+
+  h2 {
+    margin: 0 0 8px;
+  }
+}
+
+.details {
+  font-size: 13px;
+  color: #666;
+}
+
+.error {
+  color: #b3261e;
+}

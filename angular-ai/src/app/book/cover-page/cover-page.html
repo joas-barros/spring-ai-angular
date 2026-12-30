@@ -1,1 +1,21 @@
-<p>cover-page works!</p>
+<mat-card class="cover-container">
+  <mat-toolbar class="cover-header">
+    <span>Book Cover Identifier</span>
+    <span class="spacer"></span>
+    <input #fileInput type="file" accept="image/png,image/jpeg,image/webp" hidden (change)="onFileSelected($event)" />
+    <button matButton="elevated" (click)="fileInput.click()">
+      <mat-icon>photo_camera</mat-icon>
+      {{ photo() ? 'Choose another photo' : 'Choose a photo' }}
+    </button>
+  </mat-toolbar>
+
+  <div class="cover-body">
+    @if (previewUrl(); as url) {
+      <img class="preview" [src]="url" alt="Photo you chose" />
+    } @else {
+      <p class="hint">Choose a photo of a book cover to find out which book it is.</p>
+    }
+
+    <!-- result: step 4 -->
+  </div>
+</mat-card>
