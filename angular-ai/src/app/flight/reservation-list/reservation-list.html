@@ -1,1 +1,31 @@
-<p>reservation-list works!</p>
+<mat-nav-list>
+  @if (reservations.hasValue()) {
+    @for (reservation of reservations.value(); track reservation.reservationId) {
+      <button
+        mat-list-item
+        [class.selected]="selectedId() === reservation.reservationId"
+        [class.cancelled]="reservation.status === 'CANCELLED'"
+        [attr.aria-pressed]="selectedId() === reservation.reservationId"
+        (click)="toggle(reservation)">
+        <span matListItemTitle>
+          {{ reservation.departureAirport }} → {{ reservation.arrivalAirport }} · {{ reservation.flightNumber }}
+        </span>
+        <span matListItemLine>
+          {{ reservation.passengerName }} · {{ reservation.departureAt | date: 'dd/MM/yyyy HH:mm' }}
+        </span>
+        <span matListItemLine class="details">{{ reservation.reservationId }} · {{ reservation.status }}</span>
+      </button>
+    } @empty {
+      <mat-list-item>No reservations</mat-list-item>
+    }
+  } @else if (reservations.error()) {
+    <mat-list-item>
+      <span>Error loading reservations</span>
+      <button matIconButton matListItemMeta aria-label="Try again" (click)="reservations.reload()">
+        <mat-icon>refresh</mat-icon>
+      </button>
+    </mat-list-item>
+  } @else {
+    <mat-list-item>Loading reservations...</mat-list-item>
+  }
+</mat-nav-list>

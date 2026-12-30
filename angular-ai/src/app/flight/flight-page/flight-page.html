@@ -1,1 +1,13 @@
-<p>flight-page works!</p>
+<mat-card class="flight-container">
+  <mat-toolbar class="flight-header">SpringFly Concierge</mat-toolbar>
+
+  <mat-drawer-container class="flight-body">
+    <mat-drawer mode="side" opened>
+      <app-reservation-list />
+    </mat-drawer>
+
+    <mat-drawer-content>
+      <app-concierge-panel />
+    </mat-drawer-content>
+  </mat-drawer-container>
+</mat-card>

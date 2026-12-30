@@ -1,0 +1,23 @@
+.flight-container {
+  height: 80vh;
+  margin: 36px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #e0e0e0;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.flight-header {
+  flex-shrink: 0;
+}
+
+.flight-body {
+  flex: 1;
+  min-height: 0;
+
+  mat-drawer {
+    width: 320px;
+    border-right: 1px solid #e0e0e0;
+  }
+}
