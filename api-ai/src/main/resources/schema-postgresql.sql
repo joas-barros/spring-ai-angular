@@ -74,3 +74,21 @@ CREATE TABLE IF NOT EXISTS documents (
                                          error_message TEXT,
                                          upload_date   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE TABLE IF NOT EXISTS flight_reservations (
+                                                   reservation_id    VARCHAR(20)  PRIMARY KEY,
+                                                   flight_number     VARCHAR(20)  NOT NULL,
+                                                   passenger_name    VARCHAR(255) NOT NULL,
+                                                   passenger_email   VARCHAR(255) NOT NULL,
+                                                   departure_airport VARCHAR(10)  NOT NULL,
+                                                   arrival_airport   VARCHAR(10)  NOT NULL,
+                                                   departure_at      TIMESTAMP    NOT NULL,
+                                                   seat_number       VARCHAR(10),
+                                                   flight_class      VARCHAR(20)  NOT NULL DEFAULT 'ECONOMY',
+                                                   status            VARCHAR(20)  NOT NULL DEFAULT 'CONFIRMED',
+                                                   created_at        TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                                                   updated_at        TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_flight_reservations_email
+    ON flight_reservations (LOWER(passenger_email));
