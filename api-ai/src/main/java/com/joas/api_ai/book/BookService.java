@@ -3,6 +3,8 @@ package com.joas.api_ai.book;
 import com.joas.api_ai.book.exception.InvalidImageException;
 import com.joas.api_ai.book.model.AuthorBooks;
 import com.joas.api_ai.book.model.CoverBook;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.stereotype.Service;
@@ -47,6 +49,17 @@ public class BookService {
         if (book == null || !book.bookFound() || book.title().isBlank()) {
             return CoverBook.notFound();
         }
-        return book;
+        return book.withIsbn(checkedIsbn(book.isbn()));
+    }
+
+    private static final Logger log = LoggerFactory.getLogger(BookService.class);
+
+    private String checkedIsbn(String isbn) {
+        return Isbn.validate(isbn).orElseGet(() -> {
+            if (!isbn.isBlank()) {
+                log.warn("ISBN descartado: {}", isbn);
+            }
+            return "";
+        });
     }
 }
