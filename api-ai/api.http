@@ -137,3 +137,14 @@ GET http://localhost:8080/api/books/by-author?author=Zoraide%20Quintanilha%20Pfe
 
 ### Sem nome: deve responder 400
 GET http://localhost:8080/api/books/by-author?author=
+
+### Identificar a capa
+POST http://localhost:8080/api/books/identify-cover
+Content-Type: multipart/form-data; boundary=capa
+
+--capa
+Content-Disposition: form-data; name="file"; filename="img.png"
+Content-Type: image/png
+
+< ./img.png
+--capa--
