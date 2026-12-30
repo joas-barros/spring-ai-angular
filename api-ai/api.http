@@ -79,3 +79,16 @@ POST http://localhost:8080/api/concierge
 Content-Type: application/json
 
 { "message": "Me dá uma receita de bolo" }
+
+
+### Primeira mensagem, com uma reserva aberta na tela
+POST http://localhost:8080/api/concierge
+Content-Type: application/json
+
+{ "message": "Que horas sai este voo?", "reservationId": "FR-A1B2C3D4" }
+
+### Continuação
+POST http://localhost:8080/api/concierge
+Content-Type: application/json
+
+{ "message": "E qual é o assento?", "conversationId": "39aea9c2-46e9-4547-8f38-b173f844bdb2" }
