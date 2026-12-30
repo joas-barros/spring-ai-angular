@@ -127,3 +127,13 @@ POST http://localhost:8080/api/concierge
 Content-Type: application/json
 
 { "message": "Quais são as reservas de bolo@example.com?" }
+
+
+### Autor conhecido
+GET http://localhost:8080/api/books/by-author?author=Machado%20de%20Assis
+
+### Autor inventado
+GET http://localhost:8080/api/books/by-author?author=Zoraide%20Quintanilha%20Pfeiffer
+
+### Sem nome: deve responder 400
+GET http://localhost:8080/api/books/by-author?author=
