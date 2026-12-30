@@ -72,3 +72,10 @@ Content-Type: application/json
   "seatNumber": "1A",
   "flightClass": "ECONOMY"
 }
+
+
+### Concierge
+POST http://localhost:8080/api/concierge
+Content-Type: application/json
+
+{ "message": "Me dá uma receita de bolo" }
