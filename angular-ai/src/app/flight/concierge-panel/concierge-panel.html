@@ -21,6 +21,7 @@
             <app-cancel-confirmation
               [reservations]="message.toCancel"
               [decision]="message.decision"
+              [selectedId]="selectedId()"
               (decided)="decide($event)" />
           }
         </div>

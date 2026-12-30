@@ -14,6 +14,9 @@
 
   @switch (decision()) {
     @case ('pending') {
+      @if (notSelected()) {
+        <p class="warning" role="alert">This is not the reservation open on screen ({{ selectedId() }}).</p>
+      }
       <div class="actions">
         <button matButton (click)="decided.emit(false)">Keep</button>
         @if (reservations().length) {

@@ -49,4 +49,26 @@ describe('CancelConfirmation', () => {
     await fixture.whenStable();
     expect(buttons()).toEqual([]);
   });
+
+  const warning = () => fixture.nativeElement.querySelector('.warning');
+
+  it('warns when the reservation is not the one open on screen', async () => {
+    fixture.componentRef.setInput('selectedId', 'FR-OTHER000');
+    await fixture.whenStable();
+    expect(warning()?.textContent).toContain('FR-OTHER000');
+  });
+
+  it('does not warn when the reservation is the one open on screen, or nothing is open', async () => {
+    expect(warning()).toBeNull();
+    fixture.componentRef.setInput('selectedId', 'FR-A1B2C3D4');
+    await fixture.whenStable();
+    expect(warning()).toBeNull();
+  });
+
+  it('stops warning after the decision', async () => {
+    fixture.componentRef.setInput('selectedId', 'FR-OTHER000');
+    fixture.componentRef.setInput('decision', 'denied');
+    await fixture.whenStable();
+    expect(warning()).toBeNull();
+  });
 });
