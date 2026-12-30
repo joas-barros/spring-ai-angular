@@ -16,6 +16,28 @@
       <p class="hint">Choose a photo of a book cover to find out which book it is.</p>
     }
 
-    <!-- result: step 4 -->
+    <div class="result" aria-live="polite">
+      @if (book.isLoading()) {
+        <p>Reading the cover...</p>
+        <mat-progress-bar mode="indeterminate" />
+      } @else if (errorMessage(); as message) {
+        <p class="error">{{ message }}</p>
+        <button matButton (click)="book.reload()">Try again</button>
+      } @else if (book.value(); as found) {
+        @if (found.bookFound) {
+          <h2>{{ found.title }}</h2>
+          @if (found.author) {
+            <p>{{ found.author }}</p>
+          }
+          <p>{{ found.description }}</p>
+          <p class="details">{{ found.isbn ? 'ISBN ' + found.isbn : 'No readable ISBN in the photo' }}</p>
+          <p class="details">Identified by AI. Check before relying on it.</p>
+        } @else {
+          <h2>No book recognized</h2>
+          <p>Try a photo of the front cover, with good light and the title visible.</p>
+        }
+      }
+    </div>
+
   </div>
 </mat-card>
