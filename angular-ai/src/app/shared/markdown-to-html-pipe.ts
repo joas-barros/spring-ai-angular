@@ -1,27 +1,37 @@
 import { inject, Pipe, PipeTransform, SecurityContext } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
-import { marked } from 'marked';
+import { Marked } from 'marked';
+
+const markdown = new Marked({
+  renderer: {
+    image: ({ text }) => escapeHtml(text),
+
+    link({ href, tokens }) {
+      const text = this.parser.parseInline(tokens);
+      const address = escapeHtml(href);
+      return text === address ? address : `${text} (${address})`;
+    },
+
+    html: ({ text }) => escapeHtml(text),
+  },
+});
+
+function escapeHtml(text: string): string {
+  return text
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
+}
 
 @Pipe({
   name: 'markdownToHtml',
-  standalone: true
 })
 export class MarkdownToHtmlPipe implements PipeTransform {
-  readonly sanitizer = inject(DomSanitizer);
+  private readonly sanitizer = inject(DomSanitizer);
 
-  transform(value: string): any {
-    if (!value) {
-      return value;
-    }
-
-    try {
-      const html = marked.parse(value) as string;
-      return this.sanitizer.sanitize(SecurityContext.HTML, html);
-    } catch (error) {
-      // Fallback to original value if parsing fails
-      console.error('Markdown parsing error:', error);
-      return this.sanitizer.sanitize(SecurityContext.HTML, value);
-    }
+  transform(value: string | null | undefined): string {
+    const html = markdown.parse(value ?? '', { async: false });
+    return this.sanitizer.sanitize(SecurityContext.HTML, html) ?? '';
   }
-
 }

@@ -18,6 +18,10 @@ export const routes: Routes = [
     path: 'memory-chat',
     loadComponent: () => import('./chat/memory-chat/chat-list/chat-list').then(c => c.ChatList)
   },
+  {
+  path: 'flight-reservation',
+  loadComponent: () => import('./flight/flight-page/flight-page').then(c => c.FlightPage)
+  },
   { path: '**', redirectTo: 'simple-chat' }
 
 ];
