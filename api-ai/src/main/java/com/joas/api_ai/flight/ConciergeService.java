@@ -20,7 +20,12 @@ import org.springframework.ai.session.advisor.SessionAdvisors;
 import org.springframework.ai.support.ToolCallbacks;
 import org.springframework.ai.util.JsonHelper;
 import org.springframework.stereotype.Service;
+import com.joas.api_ai.flight.model.ConciergeEvent;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import reactor.core.publisher.Flux;
 
+import java.util.ArrayList;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -159,5 +164,39 @@ public class ConciergeService {
                 .map(call -> String.valueOf(jsonHelper.fromJsonToMap(call.arguments()).get("reservationId")))
                 .flatMap(reservationId -> reservationService.findById(reservationId).stream())
                 .toList();
+    }
+
+    private static final Logger log = LoggerFactory.getLogger(ConciergeService.class);
+
+    public Flux<ConciergeEvent> chatStream(ConciergeRequest request) {
+        UUID conversationId = conversationIdOf(request);
+        return stream(conversationId, prompt(conversationId, request.reservationId()).user(request.message()));
+    }
+
+    public Flux<ConciergeEvent> decideStream(UUID conversationId, boolean approved) {
+        Message toolResults = runPendingCalls(conversationId, approved);
+        return stream(conversationId, prompt(conversationId, null).messages(toolResults));
+    }
+
+    private Flux<ConciergeEvent> stream(UUID conversationId, ChatClient.ChatClientRequestSpec spec) {
+        return Flux.concat(
+                        Flux.just(ConciergeEvent.started(conversationId)),
+                        spec.stream().chatResponse().concatMapIterable(this::toEvents))
+                .onErrorResume(e -> {
+                    log.error("Falha no Concierge", e);
+                    return Flux.just(ConciergeEvent.error("Não consegui responder agora. Tente de novo."));
+                });
+    }
+
+    private List<ConciergeEvent> toEvents(ChatResponse response) {
+        List<ConciergeEvent> events = new ArrayList<>();
+        String text = textOf(response);
+        if (!text.isEmpty()) {
+            events.add(ConciergeEvent.answer(text));
+        }
+        if (ToolCallDecisions.isAwaitingDecision(response)) {
+            events.add(ConciergeEvent.confirmation(reservationsToCancel(response)));
+        }
+        return events;
     }
 }
