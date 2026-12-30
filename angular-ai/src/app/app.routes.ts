@@ -22,6 +22,10 @@ export const routes: Routes = [
   path: 'flight-reservation',
   loadComponent: () => import('./flight/flight-page/flight-page').then(c => c.FlightPage)
   },
+  {
+  path: 'book-cover',
+  loadComponent: () => import('./book/cover-page/cover-page').then(c => c.CoverPage)
+  },
   { path: '**', redirectTo: 'simple-chat' }
 
 ];
