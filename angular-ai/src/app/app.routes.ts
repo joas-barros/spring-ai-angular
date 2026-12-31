@@ -26,6 +26,10 @@ export const routes: Routes = [
   path: 'book-cover',
   loadComponent: () => import('./book/cover-page/cover-page').then(c => c.CoverPage)
   },
+  {
+  path: 'trip',
+  loadComponent: () => import('./trip/trip-page/trip-page').then(c => c.TripPage)
+  },
   { path: '**', redirectTo: 'simple-chat' }
 
 ];
