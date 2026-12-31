@@ -1,1 +1,68 @@
-<p>trip-page works!</p>
+<div class="trip-container">
+  <h1>Trip Concierge</h1>
+
+  <div class="input-area">
+    <mat-form-field class="message-input">
+      <mat-label>Describe your trip</mat-label>
+      <textarea
+        matInput
+        rows="2"
+        placeholder="5 dias em Lisboa semana que vem, 2 pessoas, saindo de Fortaleza, com 20 mil reais"
+        [maxlength]="maxLength"
+        [(ngModel)]="userInput"
+        (keydown.enter)="onEnter($event)"></textarea>
+      <mat-hint align="end">{{ userInput().length }}/{{ maxLength }}</mat-hint>
+    </mat-form-field>
+
+    @if (isPlanning()) {
+      <button matButton="outlined" (click)="cancel()">Cancel</button>
+    } @else {
+      <button matButton="filled" (click)="planTrip()" [disabled]="!userInput().trim()">Plan my trip</button>
+    }
+  </div>
+
+  @if (planResource.value(); as plan) {
+    <div class="summary" role="status">
+      @if (plan.details; as details) {
+        <strong>{{ details.origin || 'Origin not informed' }} → {{ details.destination }}</strong>
+        <span>{{ details.startDate | date: 'dd/MM/yyyy' }} to {{ details.endDate | date: 'dd/MM/yyyy' }}</span>
+        <span>{{ details.travelers }} {{ details.travelers === 1 ? 'traveler' : 'travelers' }}</span>
+        <span>{{ details.budget ? (details.budget | currency: details.currency) : 'No budget informed' }}</span>
+        <span>{{ details.interests }}</span>
+      } @else if (!plan.done) {
+        <span>Reading your request...</span>
+      }
+      @if (stageError(plan, 'details'); as message) {
+        <span class="error">{{ message }}</span>
+      }
+    </div>
+
+    @if (plan.details) {
+      <div class="cards">
+        <app-stage-card heading="Flight" icon="flight_takeoff" [ready]="!!plan.flight" [error]="stageError(plan, 'flight')">
+          @if (plan.flight; as flight) {
+            <app-flight-card [flight]="flight" />
+          }
+        </app-stage-card>
+
+        <app-stage-card heading="Budget" icon="payments" [ready]="!!plan.budget" [error]="stageError(plan, 'budget')">
+          @if (plan.budget; as budget) {
+            <app-budget-card [budget]="budget" />
+          }
+        </app-stage-card>
+
+        <app-stage-card class="wide" heading="Itinerary" icon="event_note" [ready]="!!plan.itinerary" [error]="stageError(plan, 'itinerary')">
+          @if (plan.itinerary; as itinerary) {
+            <app-itinerary-card [itinerary]="itinerary" />
+          }
+        </app-stage-card>
+
+        <app-stage-card class="wide" heading="Entry requirements" icon="fact_check" [ready]="!!plan.docs" [error]="stageError(plan, 'docs')">
+          @if (plan.docs; as docs) {
+            <app-docs-card [docs]="docs" />
+          }
+        </app-stage-card>
+      </div>
+    }
+  }
+</div>
