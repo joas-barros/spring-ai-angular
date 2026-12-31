@@ -1,1 +1,17 @@
-<p>itinerary-card works!</p>
+<p class="climate">{{ itinerary().climate }}</p>
+
+<ol>
+  @for (day of itinerary().days; track day.date) {
+    <li>
+      <div class="day">
+        <strong>{{ day.date | date: 'EEE, dd/MM' }}</strong>
+        @if (day.forecast; as forecast) {
+          <span>{{ forecast.condition }}, {{ forecast.minC }} to {{ forecast.maxC }} °C</span>
+        } @else {
+          <span>No forecast yet</span>
+        }
+      </div>
+      <p>{{ day.activities }}</p>
+    </li>
+  }
+</ol>

@@ -1,1 +1,10 @@
-<p>flight-card works!</p>
+<p>
+  <strong>{{ flight().airline }} {{ flight().flightNumber }}</strong>
+</p>
+<p>{{ flight().origin }} → {{ flight().destination }}, round trip</p>
+<p>{{ flight().departureDate | date: 'dd/MM/yyyy' }} to {{ flight().returnDate | date: 'dd/MM/yyyy' }}</p>
+<p>
+  {{ flight().totalPrice | currency: flight().currency }}
+  ({{ flight().pricePerPerson | currency: flight().currency }} per person)
+</p>
+<p class="note">Sample flight. It is not a real offer.</p>

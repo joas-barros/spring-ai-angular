@@ -1,1 +1,22 @@
-<p>budget-card works!</p>
+<dl>
+  @for (cost of costs(); track cost.label) {
+    <div>
+      <dt>{{ cost.label }}</dt>
+      <dd>{{ cost.value === null ? 'not included' : (cost.value | currency: budget().currency) }}</dd>
+    </div>
+  }
+  <div class="total">
+    <dt>Total</dt>
+    <dd>{{ budget().total | currency: budget().currency }}</dd>
+  </div>
+  @let remaining = budget().remaining;
+  @if (remaining !== null) {
+    <div [class.over]="remaining < 0">
+      <dt>{{ remaining < 0 ? 'Over budget by' : 'Left over' }}</dt>
+      <dd>{{ (remaining < 0 ? -remaining : remaining) | currency: budget().currency }}</dd>
+    </div>
+  }
+</dl>
+
+<p>{{ budget().tip }}</p>
+<p class="note">Lodging, food and activities are AI estimates.</p>

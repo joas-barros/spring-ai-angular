@@ -1,1 +1,12 @@
-<p>docs-card works!</p>
+<div [innerHTML]="docs().answer | markdownToHtml"></div>
+
+@if (docs().sources.length) {
+  <ul class="note">
+    @for (source of docs().sources; track $index) {
+      <li>{{ source.filename }}{{ source.page ? ', page ' + source.page : '' }}</li>
+    }
+  </ul>
+  <p class="note">Check the official source before you travel.</p>
+} @else {
+  <p class="note">The answer comes only from the PDFs sent in Document Chat.</p>
+}

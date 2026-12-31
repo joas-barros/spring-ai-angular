@@ -1,0 +1,29 @@
+.climate {
+  margin: 0 0 12px;
+  color: #666;
+}
+
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  padding: 12px 0;
+  border-top: 1px solid #e0e0e0;
+
+  p {
+    margin: 4px 0 0;
+  }
+}
+
+.day {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+
+  span {
+    color: #666;
+  }
+}

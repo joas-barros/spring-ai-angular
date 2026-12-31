@@ -1,0 +1,32 @@
+dl {
+  margin: 0 0 12px;
+
+  div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 4px 0;
+  }
+}
+
+dd {
+  margin: 0;
+}
+
+.total {
+  border-top: 1px solid #e0e0e0;
+  font-weight: 500;
+}
+
+.over {
+  color: #b3261e;
+}
+
+p {
+  margin: 0 0 6px;
+}
+
+.note {
+  font-size: 13px;
+  color: #666;
+}
