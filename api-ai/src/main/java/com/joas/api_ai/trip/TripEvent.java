@@ -1,6 +1,6 @@
 package com.joas.api_ai.trip;
 
-import com.joas.api_ai.budget.Budget;
+import com.joas.api_ai.trip.budget.Budget;
 import com.joas.api_ai.rag.model.RagResponse;
 import com.joas.api_ai.trip.flight.TripFlight;
 import com.joas.api_ai.trip.itinerary.Itinerary;

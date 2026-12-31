@@ -1,4 +1,4 @@
-package com.joas.api_ai.budget;
+package com.joas.api_ai.trip.budget;
 
 import java.math.BigDecimal;
 

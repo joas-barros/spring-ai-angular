@@ -1,6 +1,6 @@
 package com.joas.api_ai.trip;
 
-import com.joas.api_ai.budget.BudgetPlanner;
+import com.joas.api_ai.trip.budget.BudgetPlanner;
 import com.joas.api_ai.trip.docs.TravelDocs;
 import com.joas.api_ai.trip.exception.TripException;
 import com.joas.api_ai.trip.flight.FlightSearch;

@@ -1,4 +1,4 @@
-package com.joas.api_ai.budget;
+package com.joas.api_ai.trip.budget;
 
 import com.joas.api_ai.trip.flight.TripFlight;
 import com.joas.api_ai.trip.model.TripDetails;
