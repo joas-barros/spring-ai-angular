@@ -1,1 +1,16 @@
-<p>stage-card works!</p>
+<mat-card class="stage-card">
+  <h2>
+    <mat-icon aria-hidden="true">{{ icon() }}</mat-icon>
+    {{ heading() }}
+  </h2>
+
+  @if (!ready()) {
+    @if (error(); as message) {
+      <p class="error">{{ message }}</p>
+    } @else {
+      <mat-progress-bar mode="indeterminate" [attr.aria-label]="'Preparing: ' + heading()" />
+    }
+  }
+
+  <ng-content />
+</mat-card>
