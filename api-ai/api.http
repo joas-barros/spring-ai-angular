@@ -148,3 +148,15 @@ Content-Type: image/png
 
 < ./img.png
 --capa--
+
+### Interpretar o pedido
+POST http://localhost:8080/api/trip/details
+Content-Type: application/json
+
+{ "message": "5 dias em Lisboa semana que vem, 2 pessoas, saindo de Fortaleza, com 10 mil reais. Gosto de museus" }
+
+### Sem destino: deve responder 400
+POST http://localhost:8080/api/trip/details
+Content-Type: application/json
+
+{ "message": "Quero viajar com 5 mil reais" }
