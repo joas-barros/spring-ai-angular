@@ -7,7 +7,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 public class McpClientAiApplication {
 
 	public static void main(String[] args) {
-		SpringApplication.run(McpClientAiApplication.class, args);
+		System.exit(SpringApplication.exit(SpringApplication.run(McpClientAiApplication.class, args)));
 	}
 
 }
