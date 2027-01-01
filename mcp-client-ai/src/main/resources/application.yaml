@@ -23,6 +23,7 @@ spring:
             flight-reservations:
               url: http://localhost:8080
               endpoint: /mcp
+        request-timeout: 3m
 
 logging:
   level:
