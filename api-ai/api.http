@@ -160,3 +160,12 @@ POST http://localhost:8080/api/trip/details
 Content-Type: application/json
 
 { "message": "Quero viajar com 5 mil reais" }
+
+
+### MCP vindo de uma página: deve responder 403
+POST http://localhost:8080/mcp
+Content-Type: application/json
+Accept: application/json, text/event-stream
+Origin: https://site-qualquer.com
+
+{ "jsonrpc": "2.0", "id": 1, "method": "tools/list" }
