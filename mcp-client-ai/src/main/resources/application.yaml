@@ -1,0 +1,29 @@
+spring:
+  application:
+    name: mcp-client-ai
+
+  main:
+    web-application-type: none
+    banner-mode: "off"
+
+  config:
+    import: optional:file:../api-ai/.env[.properties]
+
+  ai:
+    google:
+      genai:
+        api-key: ${GOOGLE_GENAI_API_KEY}
+        chat:
+          model: gemini-3.1-flash-lite
+
+    mcp:
+      client:
+        streamable-http:
+          connections:
+            flight-reservations:
+              url: http://localhost:8080
+              endpoint: /mcp
+
+logging:
+  level:
+    root: warn
